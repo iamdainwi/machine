@@ -15,14 +15,8 @@ from pytrace.schema import DOMAINS, ROOT_CAUSES
 from pytrace.tokenizer import DualTokenizer
 
 
-class PyTraceTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls) -> None:
-        if not DEFAULT_CHECKPOINT_PATH.exists():
-            raise RuntimeError(
-                f"Missing checkpoint {DEFAULT_CHECKPOINT_PATH}. Run `.venv/bin/python -m pytrace.train` first."
-            )
-        cls.predictor = TriagePredictor(DEFAULT_CHECKPOINT_PATH)
+class DataAndTokenizerTests(unittest.TestCase):
+    """Checks that need no trained model."""
 
     def test_disjoint_template_splits(self) -> None:
         train, val, test = build_datasets(seed=42)
@@ -41,6 +35,18 @@ class PyTraceTests(unittest.TestCase):
         self.assertEqual(ids1, ids2)
         self.assertEqual(ngs1, ngs2)
         self.assertEqual(raw1, raw2)
+
+
+@unittest.skipUnless(
+    DEFAULT_CHECKPOINT_PATH.exists(),
+    "No trained checkpoint. Run `python -m pytrace.train` first (checkpoints are not committed).",
+)
+class TrainedModelTests(unittest.TestCase):
+    """Checks that run the trained TriageTransformer and the offline agent."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.predictor = TriagePredictor(DEFAULT_CHECKPOINT_PATH)
 
     def test_checkpoint_device_and_outputs(self) -> None:
         res = self.predictor.predict("RuntimeError: Expected all tensors to be on the same device, cpu and mps:0!")
