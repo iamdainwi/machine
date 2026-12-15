@@ -25,7 +25,8 @@ Activate the environment or invoke `.venv/bin/python` directly:
 # Train & evaluate TriageTransformer on Apple Silicon MPS
 .venv/bin/python -m pytrace.train
 
-# Run the unit and integration test suite
+# Run the test suite. Trained checkpoints are not committed, so on a fresh clone
+# run the training step above first; until then the model tests are skipped.
 .venv/bin/python -m unittest discover -s tests -v
 
 # Diagnose a traceback or bug description (with local Ollama + workspace tools)

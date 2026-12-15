@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install CPU-only PyTorch
+        run: pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt
+      # Full default training. Shorter runs do not classify every case in
+      # test_unseen_realistic_tracebacks and test_offline_agent_diagnosis correctly.
+      - name: Train the model
+        run: python -m pytrace.train --device cpu
+      - run: python -m unittest discover -s tests -v
